@@ -1,0 +1,8 @@
+class Constants {
+  static const String host            = 'https://talibine.com';
+  // static const String host       = 'http://192.168.1.7:4000';
+  static const String user            = '$host/api/user/';
+  static const String search            = '$host/api/search/';
+  static const String uploads            = '$host/api/uploads';
+  static const String listings            = '$host/api/listings/';
+}

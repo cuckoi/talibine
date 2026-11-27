@@ -1,0 +1,89 @@
+{
+  "satici": {
+    "satici_detay": {
+      "unvan": {"label": "ünvan", "options": ["bireysel", "kurumsal"]},
+      "ad_soyad": {"label": "ad soyad", "type": "text"},
+      "telefon": {"label": "telefon", "type": "text"},
+      "kurum": {"label": "kurum", "type": "text"}
+    },
+    "ilan": {
+      "detay": {
+        "kategori": {"label": "kategori", "options": ["konut", "iş yeri", "arsa", "bina", "devremülk", "turistik tesis"]},
+        "islem": {"label": "işlem", "options": ["satılık", "kiralık", "devren", "devren satılık", "devren kiralık", "turistik", "kat karşılığı satılık"]},
+        "aciklama": {"label": "açıklama", "type": "multiline"},
+        "fiyat": {"label": "fiyat", "type": "number"},
+        "m2_brut": {"label": "m2 brüt", "type": "number"},
+        "m2_net": {"label": "m2 net", "type": "number"},
+        "oda_sayisi": {"label": "oda sayısı", "type": "text"},
+        "bina_yasi": {"label": "bina yaşı", "options": ["0 (oturuma hazır)", "0 (yapım aşamasında)", "1", "2", "3", "4", "5", "6-10 arası", "11-15 arası", "16-20 arası", "21-25 arası", "26-30 arası", "31 ve üzeri"]},
+        "kat_sayisi": {"label": "kat sayısı", "type": "number"},
+        "bulundugu_kat": {"label": "bulunduğu kat", "type": "number"},
+        "isitma": {"label": "ısıtma", "options": ["yok", "soba", "doğalgaz sobası", "kat kaloriferi", "merkezi", "merkezi (pay ölçer)", "kombi (doğalgaz)", "kombi (elektrik)", "yerden ısıtma", "klima", "fancoil ünitesi", "güneş enerjisi", "elektrikli radyatör", "jeotermal", "şömine", "vrv", "ısı pompası"]},
+        "banyo_sayisi": {"label": "banyo sayısı", "type": "number"},
+        "mutfak": {"label": "mutfak", "options": ["amerikan", "kapalı"]},
+        "balkon": {"label": "balkon", "options": ["var", "yok"]},
+        "otopark": {"label": "otopark", "options": ["açık", "kapalı", "açık ve kapalı"]},
+        "esyali": {"label": "eşyalı", "type": "bool"},
+        "kullanim_durumu": {"label": "kullanım durumu", "options": ["boş", "kiracılı", "mülk sahibi"]},
+        "aidat": {"label": "aidat", "type": "number"},
+        "krediye_uygun": {"label": "krediye uygun", "type": "bool"},
+        "enerji_kimlik_belgesi": {"label": "enerji kimlik belgesi", "options": ["A", "B", "C", "D", "E", "F", "G"]},
+        "tapu_durumu": {"label": "tapu durumu", "options": ["kat mülkiyetli", "kat irtifaklı", "hisseli tapu", "müstakil tapulu", "arsa tapulu", "kooperatif hisseli tapu", "intifa hakkı tesisli", "yurt dışı tapulu", "tapu kaydı yok"]},
+        "tasinmaz_numarasi": {"label": "taşınmaz numarası", "type": "number"},
+        "takasli": {"label": "takaslı", "type": "bool"},
+        "il": {"label": "il", "options": ["eskişehir"]},
+        "ilce": {"label": "ilçe", "options": []},
+        "mahalle": {"label": "mahalle", "options": []}
+      },
+      "ek_detay": {
+        "cephe": {"label": "cephe", "items": ["Doğu", "Batı", "Kuzey", "Güney"]},
+        "ic_ozellikler": {"label": "iç özellikler", "items": [
+          "ahşap doğrama", "akıllı ev", "alarm (hırsız)", "alarm (yangın)", "alaturka tuvalet", "alüminyum doğrama",
+          "amerikan kapı", "ankastre fırın", "barbekü", "beyaz eşya", "boyalı", "bulaşık makinesi", "buzdolabı",
+          "çamaşır kurutma makinesi", "çamaşır makinesi", "çamaşır odası", "çelik kapı", "duşakabin", "duvar kağıdı",
+          "ebeveyn banyosu", "fırın", "giyinme odası", "doğu mimarisi", "türk mimarisi", "batı mimarisi",
+          "altın varak tavan", "asma tavan", "yüksek tavan", "kartonpiyer", "gömme dolap", "görüntülü diyafon",
+          "hilton banyo", "ısıcam", "jakuzi", "kapalı / cam balkon", "kiler", "klima", "küvet", "laminat zemin",
+          "marley", "mutfak (ankastre)", "mutfak (laminat)", "mutfak doğalgazı", "panjur/jaluzi", "parke zemin",
+          "pvc doğrama", "seramik zemin", "set üstü ocak", "spot aydınlatma", "şofben", "şömine", "teras",
+          "termosifon", "vestiyer", "yüz tanıma & parmak izi"
+        ]},
+        "dis_ozellikler": {"label": "dış özellikler", "items": [
+          "araç şarj istasyonu", "güneş paneli", "24 saat güvenlik", "apartman görevlisi", "buhar odası",
+          "çocuk oyun parkı", "hamam", "ısı yalıtımı", "köpek parkı", "kreş", "müstakil havuzlu", "sauna",
+          "ses yalıtımı", "siding", "spor alanı", "tenis kortu", "yangın merdiveni", "yüzme havuzu (açık)",
+          "yüzme havuzu (kapalı)"
+        ]},
+        "muhit": {"label": "muhit", "items": [
+          "alışveriş merkezi", "belediye", "cami", "cemevi", "eczane", "eğlence merkezi", "fuar", "göle sıfır",
+          "hastane", "havra", "ilkokul-ortaokul", "itfaiye", "kilise", "lise", "market", "park", "polis merkezi",
+          "sağlık ocağı", "semt pazarı", "spor salonu", "şehir merkezi", "üniversite"
+        ]},
+        "ulasim": {"label": "ulaşım", "items": ["anayol", "cadde", "dolmuş", "havaalanı", "minibüs", "otobüs durağı", "tramvay", "tren istasyonu"]},
+        "manzara": {"label": "manzara", "items": ["doğa", "göl", "havuz", "nehir", "park & yeşil alan", "şehir"]},
+        "konut_tipi": {"label": "konut tipi", "items": ["ara kat dubleks", "dubleks", "en üst kat", "bahçe dubleksi", "çatı dubleksi", "forleks", "ters dubleks", "tripleks"]},
+        "engelli_yasli_uygunluk": {"label": "engelliye ve yaşlıya uygunluk", "items": [
+          "araç park yeri", "engelliye uygun asansör", "engelliye uygun banyo", "engelliye uygun mutfak",
+          "engelliye uygun park", "geniş koridor", "giriş / rampa", "merdiven", "oda kapısı",
+          "priz / elektrik anahtarı", "tutamak / korkuluk", "tuvalet", "yüzme havuzu"
+        ]},
+        "alt_yapi": {"label": "alt yapı", "items": ["adsl", "wi-fi", "fiber internet", "kablo tv", "uydu", "intercom", "telefon hattı", "elektrik", "kuyu", "şebeke suyu"]},
+        "konut_ozelligi": {"label": "konut özelliği", "items": ["hidrofor", "jeneratör", "su deposu", "güvenlik kamerası", "su yalıtımı"]},
+        "kullanim_amaci": {"label": "kullanım amacı", "items": [
+          "anaokulu", "atölye", "büro & ofis", "cafe & bar", "dershane & kurs", "imalathane",
+          "internet & oyun cafe", "kuaför & güzellik merkezi", "muayenehane", "prova & kayıt stüdyosu"
+        ]},
+        "genel_ozellikler": {"label": "genel özellikler", "items": ["asansör", "cam giydirme", "wc"]}
+      }
+    }
+  },
+  "alci": {
+    "alici_detay": {
+      "unvan": {"label": "ünvan", "options": ["bireysel", "kurumsal"]},
+      "ad_soyad": {"label": "ad soyad", "type": "text"},
+      "telefon": {"label": "telefon", "type": "text"},
+      "kurum": {"label": "kurum", "type": "text"}
+    },
+    "ilan": []
+  }
+}

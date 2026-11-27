@@ -1,0 +1,93 @@
+import 'dart:convert';
+import 'package:estateapp/constants/constants.dart';
+import 'package:estateapp/providers/auth_provider.dart';
+import 'package:estateapp/ui_elements/estate_form.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:estateapp/ui_elements/listing_card.dart';
+import 'package:provider/provider.dart';
+
+class ListingsList extends StatefulWidget {
+  const ListingsList({super.key, this.filters = const {}});
+  final Map<String, dynamic> filters;
+
+  @override
+  State<ListingsList> createState() => _ListingsListState();
+}
+
+class _ListingsListState extends State<ListingsList> {
+  late Future<List<Map<String, dynamic>>> _future = _load();
+
+  Future<List<Map<String, dynamic>>> _load() async {
+    final res = await http.post(
+      Uri.parse(Constants.search),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(widget.filters),
+    );
+    if (res.statusCode != 200) throw Exception('Hata (${res.statusCode})');
+    return ((jsonDecode(res.body) as Map)['satici'] as List).cast<Map<String, dynamic>>();
+  }
+
+  Future<void> _sold(Map<String, dynamic> l) async {
+    final username = context.read<AuthProvider>().username;
+    final res = await http.post(
+      Uri.parse('${Constants.listings}/${l['id']}/sold'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'username': username}),
+    );
+    if (!mounted) return;
+    if (res.statusCode == 200) {
+      setState(() => _future = _load());
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Hata! (${res.statusCode})')),
+      );
+    }
+  }
+    void _edit(Map<String, dynamic> l) {
+      Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => EstateForm(listing: l)),
+      ).then((saved) {
+        if (saved == true && mounted) setState(() => _future = _load());
+      });
+    }
+
+  @override
+  Widget build(BuildContext context) {
+    final username = context.watch<AuthProvider>().username;
+    return FutureBuilder(
+      future: _future,
+      builder: (context, snap) {
+        if (snap.hasError) return Center(child: Text('${snap.error}'));
+        if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+        final items = snap.data!;
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: RefreshIndicator(
+              onRefresh: () async {
+                setState(() => _future = _load());
+                await _future;
+              },
+              child: ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: items.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 16),
+                itemBuilder: (_, i) {
+                  final l = items[i];
+                  final isMine = username != null && l['published_by'] == username;
+                  return ListingCard(
+                    listing: l,
+                    onSold: isMine ? () => _sold(l) : null,
+                    onEdit: isMine ? () => _edit(l) : null,
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
