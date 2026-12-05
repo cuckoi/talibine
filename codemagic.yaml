@@ -11,10 +11,10 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      groups:
-        - talibine_signing # contains CERTIFICATE_PRIVATE_KEY (secure)
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.talibine.app
       vars:
-        BUNDLE_ID: com.talibine.app
         APP_STORE_APPLE_ID: 6842876556
 
     scripts:
@@ -26,15 +26,8 @@ workflows:
         script: |
           find . -name "Podfile" -execdir pod install \;
 
-      - name: Set up code signing
+      - name: Set up code signing settings on Xcode project
         script: |
-          keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" \
-            --type IOS_APP_STORE \
-            --create \
-            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
-          keychain add-certificates
-          security find-identity -v -p codesigning
           xcode-project use-profiles
 
       - name: Build IPA for distribution
