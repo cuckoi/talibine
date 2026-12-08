@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:estateapp/providers/auth_provider.dart';
+import 'package:estateapp/ui_elements/form_style.dart';
 import 'package:estateapp/screens/register.dart';
 
 class LoginPage extends StatefulWidget {
@@ -34,14 +35,19 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Icon(Icons.home_work_rounded, size: 56, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(height: 8),
+                Text('Talibine', style: Theme.of(context).textTheme.headlineMedium),
+                const SizedBox(height: 24),
                 TextField(
                   controller: _username,
-                  decoration: const InputDecoration(labelText: 'Username'),
+                  decoration: const InputDecoration(labelText: 'Kullanıcı adı'),
                 ),
+                fieldGap,
                 TextField(
                   controller: _password,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                  decoration: const InputDecoration(labelText: 'Şifre'),
                 ),
                 const SizedBox(height: 16),
                 if (auth.error != null)
@@ -60,14 +66,14 @@ class _LoginPageState extends State<LoginPage> {
                           width: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Login'),
+                      : const Text('Giriş yap'),
                 ),
                 TextButton(
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const RegisterPage()),
                   ),
-                  child: const Text('Register'),
+                  child: const Text('Kayıt ol'),
                 ),
               ],
             ),

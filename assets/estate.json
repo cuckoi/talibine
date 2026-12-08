@@ -11,7 +11,7 @@
         "kategori": {"label": "kategori", "options": ["konut", "iş yeri", "arsa", "bina", "devremülk", "turistik tesis"]},
         "islem": {"label": "işlem", "options": ["satılık", "kiralık", "devren", "devren satılık", "devren kiralık", "turistik", "kat karşılığı satılık"]},
         "aciklama": {"label": "açıklama", "type": "multiline"},
-        "fiyat": {"label": "fiyat", "type": "number"},
+        "fiyat": {"label": "fiyat", "type": "number", "format": "money"},
         "m2_brut": {"label": "m2 brüt", "type": "number"},
         "m2_net": {"label": "m2 net", "type": "number"},
         "oda_sayisi": {"label": "oda sayısı", "type": "text"},
@@ -25,7 +25,7 @@
         "otopark": {"label": "otopark", "options": ["açık", "kapalı", "açık ve kapalı"]},
         "esyali": {"label": "eşyalı", "type": "bool"},
         "kullanim_durumu": {"label": "kullanım durumu", "options": ["boş", "kiracılı", "mülk sahibi"]},
-        "aidat": {"label": "aidat", "type": "number"},
+        "aidat": {"label": "aidat", "type": "number", "format": "money"},
         "krediye_uygun": {"label": "krediye uygun", "type": "bool"},
         "enerji_kimlik_belgesi": {"label": "enerji kimlik belgesi", "options": ["A", "B", "C", "D", "E", "F", "G"]},
         "tapu_durumu": {"label": "tapu durumu", "options": ["kat mülkiyetli", "kat irtifaklı", "hisseli tapu", "müstakil tapulu", "arsa tapulu", "kooperatif hisseli tapu", "intifa hakkı tesisli", "yurt dışı tapulu", "tapu kaydı yok"]},
@@ -77,7 +77,7 @@
       }
     }
   },
-  "alci": {
+  "alici": {
     "alici_detay": {
       "unvan": {"label": "ünvan", "options": ["bireysel", "kurumsal"]},
       "ad_soyad": {"label": "ad soyad", "type": "text"},

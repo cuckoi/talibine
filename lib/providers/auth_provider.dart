@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-// in AuthProvider
+
 
 class AuthProvider extends ChangeNotifier {
   String? username;
@@ -44,10 +44,10 @@ class AuthProvider extends ChangeNotifier {
         isLoggedIn = true;
       } else {
         error = (jsonDecode(res.body) as Map)['error']?.toString() ??
-            'Failed (${res.statusCode})';
+            'Hata (${res.statusCode})';
       }
     } catch (_) {
-      error = 'Network error';
+      error = 'Bağlantı hatası';
     }
 
     isLoading = false;

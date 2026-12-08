@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:estateapp/providers/auth_provider.dart';
+import 'package:estateapp/ui_elements/form_style.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -36,7 +37,7 @@ class _RegisterPageState extends State<RegisterPage> {
     final auth = context.watch<AuthProvider>();
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(title: const Text('Kayıt ol')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),
@@ -47,17 +48,19 @@ class _RegisterPageState extends State<RegisterPage> {
               children: [
                 TextField(
                   controller: _username,
-                  decoration: const InputDecoration(labelText: 'Username'),
+                  decoration: const InputDecoration(labelText: 'Kullanıcı adı'),
                 ),
+                fieldGap,
                 TextField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: const InputDecoration(labelText: 'E-posta'),
                 ),
+                fieldGap,
                 TextField(
                   controller: _password,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                  decoration: const InputDecoration(labelText: 'Şifre'),
                 ),
                 const SizedBox(height: 16),
                 if (auth.error != null)
@@ -71,7 +74,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           width: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Register'),
+                      : const Text('Kayıt ol'),
                 ),
               ],
             ),

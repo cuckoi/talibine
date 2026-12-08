@@ -2,13 +2,14 @@ import 'dart:convert';
 import 'package:estateapp/constants/constants.dart';
 import 'package:estateapp/providers/auth_provider.dart';
 import 'package:estateapp/ui_elements/estate_form.dart';
+import 'package:estateapp/ui_elements/listing_card.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:estateapp/ui_elements/listing_card.dart';
 import 'package:provider/provider.dart';
 
 class ListingsList extends StatefulWidget {
-  const ListingsList({super.key, this.filters = const {}});
+  const ListingsList({super.key, required this.kind, this.filters = const {}});
+  final String kind; // 'satici' | 'alici'
   final Map<String, dynamic> filters;
 
   @override
@@ -22,16 +23,16 @@ class _ListingsListState extends State<ListingsList> {
     final res = await http.post(
       Uri.parse(Constants.search),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(widget.filters),
+      body: jsonEncode({'kind': widget.kind, ...widget.filters}),
     );
     if (res.statusCode != 200) throw Exception('Hata (${res.statusCode})');
-    return ((jsonDecode(res.body) as Map)['satici'] as List).cast<Map<String, dynamic>>();
+    return ((jsonDecode(res.body) as Map)['results'] as List).cast<Map<String, dynamic>>();
   }
 
   Future<void> _sold(Map<String, dynamic> l) async {
     final username = context.read<AuthProvider>().username;
     final res = await http.post(
-      Uri.parse('${Constants.listings}/${l['id']}/sold'),
+      Uri.parse('${Constants.listings}${widget.kind}/${l['id']}/sold'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'username': username}),
     );
@@ -44,14 +45,15 @@ class _ListingsListState extends State<ListingsList> {
       );
     }
   }
-    void _edit(Map<String, dynamic> l) {
-      Navigator.push<bool>(
-        context,
-        MaterialPageRoute(builder: (_) => EstateForm(listing: l)),
-      ).then((saved) {
-        if (saved == true && mounted) setState(() => _future = _load());
-      });
-    }
+
+  void _edit(Map<String, dynamic> l) {
+    Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => EstateForm(listing: l, section: widget.kind)),
+    ).then((saved) {
+      if (saved == true && mounted) setState(() => _future = _load());
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +64,7 @@ class _ListingsListState extends State<ListingsList> {
         if (snap.hasError) return Center(child: Text('${snap.error}'));
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
         final items = snap.data!;
+        if (items.isEmpty) return const Center(child: Text('Sonuç bulunamadı'));
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
@@ -79,6 +82,7 @@ class _ListingsListState extends State<ListingsList> {
                   final isMine = username != null && l['published_by'] == username;
                   return ListingCard(
                     listing: l,
+                    kind: widget.kind,
                     onSold: isMine ? () => _sold(l) : null,
                     onEdit: isMine ? () => _edit(l) : null,
                   );
