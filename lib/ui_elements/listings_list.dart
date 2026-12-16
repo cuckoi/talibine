@@ -29,10 +29,11 @@ class _ListingsListState extends State<ListingsList> {
     return ((jsonDecode(res.body) as Map)['results'] as List).cast<Map<String, dynamic>>();
   }
 
-  Future<void> _sold(Map<String, dynamic> l) async {
+
+  Future<void> _close(Map<String, dynamic> l, String action) async {
     final username = context.read<AuthProvider>().username;
     final res = await http.post(
-      Uri.parse('${Constants.listings}${widget.kind}/${l['id']}/sold'),
+      Uri.parse('${Constants.listings}${widget.kind}/${l['id']}/$action'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'username': username}),
     );
@@ -83,7 +84,9 @@ class _ListingsListState extends State<ListingsList> {
                   return ListingCard(
                     listing: l,
                     kind: widget.kind,
-                    onSold: isMine ? () => _sold(l) : null,
+                    onSold: isMine ? () => _close(l, 'sold') : null,
+                    onArchive: isMine ? () => _close(l, 'archive') : null,
+                    onDelete: isMine ? () => _close(l, 'remove') : null,
                     onEdit: isMine ? () => _edit(l) : null,
                   );
                 },

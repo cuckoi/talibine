@@ -8,11 +8,15 @@ class ListingCard extends StatefulWidget {
     required this.listing,
     this.kind = 'satici',
     this.onSold,
+    this.onArchive,
+    this.onDelete,
     this.onEdit,
   });
+  final Future<void> Function()? onSold;
+  final Future<void> Function()? onArchive;
+  final Future<void> Function()? onDelete;
   final Map<String, dynamic> listing;
   final String kind; // 'satici' | 'alici'
-  final Future<void> Function()? onSold;
   final VoidCallback? onEdit;
 
   @override
@@ -21,24 +25,19 @@ class ListingCard extends StatefulWidget {
 
 class _ListingCardState extends State<ListingCard> {
   int _selected = 0;
-
-  Future<void> _confirmSold() async {
-    final buyer = widget.kind == 'alici';
+  Future<void> _confirm(String title, String body, String action, Future<void> Function() run) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(buyer ? 'Alıcı kapatılsın mı?' : 'Satıldı olarak işaretlensin mi?'),
-        content: const Text('İlan artık aramalarda görünmeyecek.'),
+        title: Text(title),
+        content: Text(body),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(buyer ? 'Kapat' : 'Satıldı'),
-          ),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(action)),
         ],
       ),
     );
-    if (ok == true) await widget.onSold!();
+    if (ok == true) await run();
   }
 
   @override
@@ -105,23 +104,53 @@ class _ListingCardState extends State<ListingCard> {
                   Text(addedStamp(l['published_by'], l['inserted_at']), style: muted),
                   if (updated != null) Text(updated, style: muted),
                   if (widget.onEdit != null || widget.onSold != null)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        if (widget.onEdit != null)
-                          TextButton.icon(
-                            onPressed: widget.onEdit,
-                            icon: const Icon(Icons.edit_outlined),
-                            label: const Text('Düzenle'),
-                          ),
-                        if (widget.onSold != null)
-                          TextButton.icon(
-                            onPressed: _confirmSold,
-                            icon: const Icon(Icons.sell_outlined),
-                            label: Text(widget.kind == 'alici' ? 'Kapat' : 'Satıldı'),
-                          ),
-                      ],
-                    ),
+                    if (widget.onEdit != null)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          children: [
+                            TextButton.icon(
+                              onPressed: widget.onEdit,
+                              icon: const Icon(Icons.edit_outlined),
+                              label: const Text('Düzenle'),
+                            ),
+                            if (widget.onSold != null)
+                              TextButton.icon(
+                                onPressed: () => _confirm(
+                                  widget.kind == 'alici' ? 'Alıcı kapatılsın mı?' : 'Satıldı olarak işaretlensin mi?',
+                                  'İlan artık aramalarda görünmeyecek.',
+                                  widget.kind == 'alici' ? 'Kapat' : 'Satıldı',
+                                  widget.onSold!,
+                                ),
+                                icon: const Icon(Icons.sell_outlined),
+                                label: Text(widget.kind == 'alici' ? 'Kapat' : 'Satıldı'),
+                              ),
+                            if (widget.onArchive != null)
+                              TextButton.icon(
+                                onPressed: () => _confirm(
+                                  'İlan arşivlensin mi?',
+                                  'İlan artık aramalarda görünmeyecek.',
+                                  'Arşivle',
+                                  widget.onArchive!,
+                                ),
+                                icon: const Icon(Icons.archive_outlined),
+                                label: const Text('Arşivle'),
+                              ),
+                            if (widget.onDelete != null)
+                              TextButton.icon(
+                                onPressed: () => _confirm(
+                                  'İlan silinsin mi?',
+                                  'İlan silinecek ve arşive taşınacak.',
+                                  'Sil',
+                                  widget.onDelete!,
+                                ),
+                                icon: const Icon(Icons.delete_outline),
+                                label: const Text('Sil'),
+                              ),
+                          ],
+                        ),
+                      ),
                 ],
               ),
             ),

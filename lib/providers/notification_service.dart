@@ -6,6 +6,7 @@ import 'package:estateapp/utils/format.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:http/http.dart' as http;
+import 'package:logger/web.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Polls the server for new listings while a user is logged in and shows
@@ -16,7 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class NotificationService extends ChangeNotifier {
   static const _interval = Duration(seconds: 30);
   static const _prefsKey = 'notifications_last_id';
-
+  var logger = Logger(printer: PrettyPrinter());
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _pluginReady = false;
   Timer? _timer;
@@ -48,6 +49,7 @@ class NotificationService extends ChangeNotifier {
     await _initPlugin();
     final prefs = await SharedPreferences.getInstance();
     _lastId = prefs.getInt(_prefsKey);
+    logger.d('notifications: start with lastId=$_lastId');
     await _poll();
     _timer = Timer.periodic(_interval, (_) => _poll());
   }
@@ -86,7 +88,9 @@ class NotificationService extends ChangeNotifier {
     _polling = true;
     try {
       final query = {'username': username, 'since': ?_lastId?.toString()};
+      logger.d('notifications: poll $query');
       final res = await http.get(Uri.parse(Constants.notifications).replace(queryParameters: query));
+      logger.d('notifications: ${res.statusCode} ${res.body}');
       if (res.statusCode != 200 || username != _username) return;
       final body = jsonDecode(res.body) as Map<String, dynamic>;
       final fresh = ((body['notifications'] as List?) ?? []).cast<Map<String, dynamic>>();
@@ -94,7 +98,9 @@ class NotificationService extends ChangeNotifier {
       final lastId = (body['last_id'] as num?)?.toInt();
       final newest = fresh.isEmpty ? null : (fresh.last['id'] as num).toInt();
       final ids = [?lastId, ?newest, ?_lastId];
-      final next = ids.isEmpty ? null : ids.reduce(math.max);
+      final next = (lastId != null && _lastId != null && lastId < _lastId!)
+        ? lastId
+        : (ids.isEmpty ? null : ids.reduce(math.max));
       if (next != null && next != _lastId) {
         _lastId = next;
         (await SharedPreferences.getInstance()).setInt(_prefsKey, next);

@@ -5,6 +5,7 @@ import 'package:estateapp/screens/login.dart';
 import 'package:estateapp/ui_elements/form_style.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:estateapp/utils/open_listing.dart';
 
 void main() {
   runApp(
@@ -29,6 +30,7 @@ class Estate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       title: 'Talibine',
       theme: appTheme(),

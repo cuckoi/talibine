@@ -1,6 +1,7 @@
 import 'package:estateapp/providers/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:estateapp/utils/open_listing.dart';
 
 class NotificationsPage extends StatelessWidget {
   const NotificationsPage({super.key});
@@ -19,6 +20,7 @@ class NotificationsPage extends StatelessWidget {
               itemBuilder: (_, i) {
                 final n = items[i];
                 return ListTile(
+                  onTap: () => openListing(n),
                   leading: Icon(n['kind'] == 'alici' ? Icons.person_search : Icons.home_work),
                   title: Text('${n['title'] ?? 'Yeni ilan'}'),
                   subtitle: Text(
