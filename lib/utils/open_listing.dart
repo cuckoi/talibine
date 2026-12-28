@@ -11,7 +11,10 @@ final navigatorKey = GlobalKey<NavigatorState>();
 Future<void> openListing(Map n) async {
   final nav = navigatorKey.currentState;
   if (nav == null) return;
-  final kind = '${n['kind'] ?? 'satici'}';
+  // Reminder notifications carry kind="reminder"; the actual satici/alici/proje
+  // lives in listing_kind. Older rows pre-dating that column fall back to kind.
+  final kind = '${n['listing_kind'] ?? n['kind'] ?? 'satici'}';
+  if (kind == 'proje' || kind == 'reminder') return;
   final url = '${Constants.listings}$kind/${n['listing_id']}';
   try {
     final res = await http.get(Uri.parse(url));

@@ -13,6 +13,15 @@ class ListingDetail extends StatefulWidget {
   State<ListingDetail> createState() => _ListingDetailState();
 }
 
+String _titlePrice(String kind, Map<String, dynamic> l) {
+  if (kind != 'alici') return formatMoney(l['fiyat']);
+  final min = l['fiyat_min'], max = l['fiyat_max'];
+  if (min == null && max == null) return '-';
+  if (min == null) return '${formatMoney(max)}\'ye kadar';
+  if (max == null) return '${formatMoney(min)} ve üzeri';
+  return '${formatMoney(min)} – ${formatMoney(max)}';
+}
+
 class _ListingDetailState extends State<ListingDetail> {
   int _page = 0;
   Map<String, dynamic>? _schema; // full estate.json
@@ -66,7 +75,7 @@ class _ListingDetailState extends State<ListingDetail> {
     final updated = updatedStamp(l['inserted_at'], l['updated_at']);
 
     return Scaffold(
-      appBar: AppBar(title: Text(formatMoney(l['fiyat']))),
+      appBar: AppBar(title: Text(_titlePrice(widget.kind, l))),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -113,11 +122,17 @@ class _ListingDetailState extends State<ListingDetail> {
                     FormSection(
                       title: 'ilan detayı',
                       children: [
+                        if (widget.kind == 'alici' &&
+                            (_filled(l['fiyat_min']) || _filled(l['fiyat_max'])))
+                          _row('bütçe', _titlePrice(widget.kind, l)),
                         for (final e in detay.entries)
                           if (e.value is Map &&
                               (e.value as Map).containsKey('label') &&
+                              e.key != 'fiyat' &&
                               _filled(l[e.key]))
                             _row(e.value['label'], _show(e.value as Map, l[e.key])),
+                        if (widget.kind == 'satici' && _filled(l['fiyat']))
+                          _row('fiyat', _show(detay['fiyat'] as Map? ?? {}, l['fiyat'])),
                         const SizedBox(height: 8),
                       ],
                     ),
@@ -132,7 +147,7 @@ class _ListingDetailState extends State<ListingDetail> {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
-                                  for (final v in ekVals[e.key] as List) Chip(label: Text('$v')),
+                                  for (final v in ekVals[e.key] as List) Chip(label: Text(capitalizeTr('$v'))),
                                 ],
                               ),
                             ],

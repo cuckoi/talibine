@@ -64,11 +64,13 @@ class _SearchFormState extends State<SearchForm> {
 
   List<String> _ilOptions() {
     if (locations == null || locations!.isEmpty) return [_defaultIl];
-    return locations!.keys.toList();
+    return sortedTr(locations!.keys);
   }
 
-  List<String> _ilceOptions() =>
-      _ilcelerFor(values[_ilPath] as String?)?.keys.toList() ?? const [];
+  List<String> _ilceOptions() {
+    final keys = _ilcelerFor(values[_ilPath] as String?)?.keys;
+    return keys == null ? const [] : sortedTr(keys);
+  }
 
   List<String> _mahalleOptions() {
     final ilceler = _ilcelerFor(values[_ilPath] as String?);
@@ -77,7 +79,7 @@ class _SearchFormState extends State<SearchForm> {
     final target = _norm(selectedIlce);
     for (final entry in ilceler.entries) {
       if (_norm(entry.key) == target && entry.value is List) {
-        return (entry.value as List).cast<String>();
+        return sortedTr((entry.value as List).cast<String>());
       }
     }
     return const [];
@@ -156,10 +158,7 @@ class _SearchFormState extends State<SearchForm> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(kind == 'satici' ? 'Satılık / kiralık ilanlar' : 'Alıcılar')),
-          body: ListingsList(kind: kind, filters: filters),
-        ),
+        builder: (_) => ListingsList(kind: kind, filters: filters),
       ),
     );
   }
@@ -191,6 +190,8 @@ class _SearchFormState extends State<SearchForm> {
       }
       if (resolvedVal != null) values[path] = resolvedVal;
 
+      String display(String v) => isLocationField ? titleCaseTr(v) : capitalizeTr(v);
+
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: DropdownButtonFormField<String>(
@@ -200,7 +201,7 @@ class _SearchFormState extends State<SearchForm> {
           decoration: InputDecoration(labelText: label),
           items: [
             const DropdownMenuItem<String>(value: null, child: Text('—')),
-            for (final v in o) DropdownMenuItem<String>(value: v, child: Text(v)),
+            for (final v in o) DropdownMenuItem<String>(value: v, child: Text(display(v))),
           ],
           onChanged: o.isEmpty
               ? null
@@ -274,7 +275,7 @@ class _SearchFormState extends State<SearchForm> {
           children: [
             for (final item in items)
               FilterChip(
-                label: Text(item),
+                label: Text(capitalizeTr(item)),
                 selected: values['$path/$item'] == true,
                 onSelected: (v) => setState(() => values['$path/$item'] = v),
               ),

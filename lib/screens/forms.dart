@@ -138,6 +138,7 @@ class _FormsPageState extends State<FormsPage> {
             row('İrtibat', '${s['irtibat'] ?? ''}'),
             row('Şehir', list(s['sehirler'])),
             row('İlçe', list(s['ilceler'])),
+            row('Mahalle', list(s['mahalleler'])),
             row('Bütçe', _budget(s['butce_min'], s['butce_max'])),
             row('Oda sayısı', '${s['oda_sayisi'] ?? ''}'),
             row('Açıklama', '${s['aciklama'] ?? ''}'),

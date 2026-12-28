@@ -19,9 +19,15 @@ class NotificationsPage extends StatelessWidget {
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (_, i) {
                 final n = items[i];
+                final isReminder = n['kind'] == 'reminder';
+                final shownKind = n['listing_kind'] ?? n['kind'];
                 return ListTile(
                   onTap: () => openListing(n),
-                  leading: Icon(n['kind'] == 'alici' ? Icons.person_search : Icons.home_work),
+                  leading: Icon(isReminder
+                      ? Icons.alarm
+                      : shownKind == 'alici'
+                          ? Icons.person_search
+                          : Icons.home_work),
                   title: Text('${n['title'] ?? 'Yeni ilan'}'),
                   subtitle: Text(
                     [if ((n['body'] ?? '') != '') '${n['body']}', NotificationService.stamp(n)]

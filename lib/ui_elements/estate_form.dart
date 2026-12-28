@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'package:estateapp/constants/constants.dart';
 import 'package:estateapp/providers/auth_provider.dart';
 import 'package:estateapp/ui_elements/form_style.dart';
+import 'package:estateapp/ui_elements/reminder_dialog.dart';
 import 'package:estateapp/utils/format.dart';
+import 'package:estateapp/utils/image_upload.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 /// Schema-driven listing form (assets/estate.json) for sellers ('satici')
@@ -43,6 +44,8 @@ class _EstateFormState extends State<EstateForm> {
   String get _ilPath => '$_section/ilan/detay/il';
   String get _ilcePath => '$_section/ilan/detay/ilce';
   String get _mahallePath => '$_section/ilan/detay/mahalle';
+  String get _fiyatPath => '$_section/ilan/detay/fiyat';
+  bool get _isBuyer => _section == 'alici';
   static const String _defaultIl = 'eskişehir';
 
   static const _sectionTitles = {
@@ -66,10 +69,21 @@ class _EstateFormState extends State<EstateForm> {
     if (!mounted) return;
     setState(() {
       schema = jsonDecode(results[0]) as Map<String, dynamic>;
-      // alici.ilan is minified in the JSON: buyers use the full satici spec
-      if (schema!['alici']['ilan'] is List) {
-        schema!['alici']['ilan'] = schema!['satici']['ilan'];
-      }
+      // buyers use the satici spec, with a budget range instead of a single price
+      final ilan = schema!['satici']['ilan'] as Map<String, dynamic>;
+      final detay = ilan['detay'] as Map<String, dynamic>;
+      final fiyat = detay['fiyat'] as Map<String, dynamic>;
+      schema!['alici']['ilan'] = {
+        ...ilan,
+        'detay': {
+          for (final e in detay.entries)
+            if (e.key == 'fiyat') ...{
+              'fiyat_min': {...fiyat, 'label': 'en az fiyat'},
+              'fiyat_max': {...fiyat, 'label': 'en çok fiyat'},
+            } else
+              e.key: e.value,
+        },
+      };
       locations = jsonDecode(results[1]) as Map<String, dynamic>;
       final l = widget.listing;
       if (l == null) {
@@ -80,7 +94,6 @@ class _EstateFormState extends State<EstateForm> {
       }
     });
   }
-
   void _initDefaultLocation() {
     values[_ilPath] = _defaultIl;
     values.remove(_ilcePath);
@@ -99,6 +112,12 @@ class _EstateFormState extends State<EstateForm> {
     final ilan = s['ilan'] as Map<String, dynamic>;
     for (final e in (ilan['detay'] as Map).entries) {
       _prefillField('$_section/ilan/detay/${e.key}', e.value as Map, l[e.key]);
+    }
+    // Buyer stores its budget range in fiyat_min / fiyat_max instead of a
+    // single `fiyat`, so prefill those two text fields directly.
+    if (_isBuyer) {
+      if (l['fiyat_min'] != null) values['$_fiyatPath/min'] = moneyText(l['fiyat_min']);
+      if (l['fiyat_max'] != null) values['$_fiyatPath/max'] = moneyText(l['fiyat_max']);
     }
     final ek = (l['ek_detay'] as Map?) ?? {};
     for (final e in (ilan['ek_detay'] as Map).keys) {
@@ -138,11 +157,13 @@ class _EstateFormState extends State<EstateForm> {
 
   List<String> _ilOptions() {
     if (locations == null || locations!.isEmpty) return [_defaultIl];
-    return locations!.keys.toList();
+    return sortedTr(locations!.keys);
   }
 
-  List<String> _ilceOptions() =>
-      _ilcelerFor(values[_ilPath] as String?)?.keys.toList() ?? const [];
+  List<String> _ilceOptions() {
+    final keys = _ilcelerFor(values[_ilPath] as String?)?.keys;
+    return keys == null ? const [] : sortedTr(keys);
+  }
 
   List<String> _mahalleOptions() {
     final ilceler = _ilcelerFor(values[_ilPath] as String?);
@@ -151,7 +172,7 @@ class _EstateFormState extends State<EstateForm> {
     final target = _norm(selectedIlce);
     for (final entry in ilceler.entries) {
       if (_norm(entry.key) == target && entry.value is List) {
-        return (entry.value as List).cast<String>();
+        return sortedTr((entry.value as List).cast<String>());
       }
     }
     return const [];
@@ -209,6 +230,7 @@ class _EstateFormState extends State<EstateForm> {
   Widget _field(String path, Map<String, dynamic> f) {
     final label = capitalizeTr(f['label'] as String);
     final isLocationField = path == _ilPath || path == _ilcePath || path == _mahallePath;
+    if (_isBuyer && path == _fiyatPath) return _buyerBudgetField(path, label);
 
     if (f.containsKey('options') || isLocationField) {
       final o = _optionsForField(path, f);
@@ -221,6 +243,8 @@ class _EstateFormState extends State<EstateForm> {
       }
       if (validVal != null) values[path] = validVal;
 
+      String display(String v) => isLocationField ? titleCaseTr(v) : capitalizeTr(v);
+
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: DropdownButtonFormField<String>(
@@ -229,7 +253,7 @@ class _EstateFormState extends State<EstateForm> {
           isExpanded: true,
           decoration: InputDecoration(labelText: label),
           items: [
-            for (final v in o) DropdownMenuItem<String>(value: v, child: Text(v)),
+            for (final v in o) DropdownMenuItem<String>(value: v, child: Text(display(v))),
           ],
           onChanged: o.isEmpty
               ? null
@@ -279,6 +303,32 @@ class _EstateFormState extends State<EstateForm> {
     );
   }
 
+  // Buyers specify a budget range ("en az" / "en çok") instead of one price.
+  // The two inputs share the fiyat label and roll up to fiyat_min/fiyat_max
+  // in _collect.
+  Widget _buyerBudgetField(String path, String label) {
+    Widget bound(String side, String hint) => Expanded(
+          child: TextFormField(
+            key: ValueKey('$path/$side'),
+            initialValue: values['$path/$side']?.toString(),
+            decoration: InputDecoration(labelText: '$label ($hint)', suffixText: '₺'),
+            keyboardType: TextInputType.number,
+            inputFormatters: [MoneyInputFormatter()],
+            onChanged: (v) => values['$path/$side'] = v.trim(),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          bound('min', 'en az'),
+          const SizedBox(width: 12),
+          bound('max', 'en çok'),
+        ],
+      ),
+    );
+  }
+
   Widget _group(String path, Map<String, dynamic> g) {
     final items = (g['items'] as List).cast<String>();
     final picked = items.where((i) => values['$path/$i'] == true).length;
@@ -293,7 +343,7 @@ class _EstateFormState extends State<EstateForm> {
           children: [
             for (final item in items)
               FilterChip(
-                label: Text(item),
+                label: Text(capitalizeTr(item)),
                 selected: values['$path/$item'] == true,
                 onSelected: (v) => setState(() => values['$path/$item'] = v),
               ),
@@ -323,6 +373,14 @@ class _EstateFormState extends State<EstateForm> {
     for (final e in m.entries) {
       final v = _collect('$path/${e.key}', e.value);
       if (v != null && v != '' && !(v is List && v.isEmpty)) out[e.key] = v;
+    }
+    // Replace `fiyat` with the min/max pair for buyer submissions.
+    if (_isBuyer && path == '$_section/ilan/detay') {
+      out.remove('fiyat');
+      final min = parseMoney(values['$_fiyatPath/min']);
+      final max = parseMoney(values['$_fiyatPath/max']);
+      if (min != null) out['fiyat_min'] = min;
+      if (max != null) out['fiyat_max'] = max;
     }
     return out;
   }
@@ -374,12 +432,31 @@ class _EstateFormState extends State<EstateForm> {
       Navigator.pop(context, true);
       return;
     }
+    final newId = _idFrom(res.body);
     setState(() {
       values.clear();
       _images.clear();
       _initDefaultLocation();
       _reset++;
     });
+    if (newId != null && username != null) {
+      await showReminderDialog(
+        context,
+        username: username,
+        listingKind: kind,
+        listingId: newId,
+      );
+    }
+  }
+
+  // The create endpoint returns {"id": 123}; extract defensively since older
+  // builds wrapped it in a different envelope.
+  int? _idFrom(String body) {
+    try {
+      final j = jsonDecode(body);
+      if (j is Map && j['id'] is num) return (j['id'] as num).toInt();
+    } catch (_) {}
+    return null;
   }
 
   @override
@@ -412,73 +489,29 @@ class _EstateFormState extends State<EstateForm> {
           ? const Center(child: CircularProgressIndicator())
           : FormPage(
               children: [
+                if (_section == 'satici' && !custom) _imagePicker(),
                 KeyedSubtree(
                   key: ValueKey('$_section-$_reset'),
                   child: _node(_section, _section, schema![_section]),
                 ),
-                if (_section == 'satici' && !custom) _imagePicker(),
               ],
             ),
     );
   }
 
   Future<void> _pickImages() async {
-    final files = await ImagePicker().pickMultiImage(maxWidth: 1600, imageQuality: 80);
-    if (files.isEmpty) return;
-    final urls = await Future.wait(files.map(_upload));
-    if (!mounted) return;
-    setState(() => _images.addAll(urls.whereType<String>()));
-  }
-
-  Future<String?> _upload(XFile f) async {
-    final req = http.MultipartRequest('POST', Uri.parse(Constants.uploads))
-      ..files.add(http.MultipartFile.fromBytes('file', await f.readAsBytes(), filename: f.name));
-    final res = await req.send();
-    final body = await res.stream.bytesToString();
-    if (res.statusCode == 200) return (jsonDecode(body) as Map)['url'] as String;
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Resim yüklenemedi (${res.statusCode})')),
-      );
-    }
-    return null;
+    final urls = await pickAndUploadImages(context);
+    if (!mounted || urls.isEmpty) return;
+    setState(() => _images.addAll(urls));
   }
 
   Widget _imagePicker() => FormSection(
         title: 'resimler',
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (final url in _images)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Stack(
-                    children: [
-                      Image.network(url, width: 96, height: 96, fit: BoxFit.cover),
-                      Positioned(
-                        top: 2,
-                        right: 2,
-                        child: InkWell(
-                          onTap: () => setState(() => _images.remove(url)),
-                          child: const CircleAvatar(
-                            radius: 11,
-                            backgroundColor: Colors.black54,
-                            child: Icon(Icons.close, size: 14, color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              OutlinedButton.icon(
-                onPressed: _pickImages,
-                icon: const Icon(Icons.add_photo_alternate),
-                label: const Text('Resim ekle'),
-              ),
-            ],
+          ImagePickerStrip(
+            images: _images,
+            onAdd: _pickImages,
+            onRemove: (url) => setState(() => _images.remove(url)),
           ),
           const SizedBox(height: 8),
         ],

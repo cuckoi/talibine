@@ -165,3 +165,15 @@ String trUpper(String s) => s.replaceAll('i', 'İ').toUpperCase();
 
 /// Turkish-aware capitalization of a schema label ("ilçe" -> "İlçe").
 String capitalizeTr(String s) => _capitalize(s.replaceAll('_', ' '));
+
+/// Turkish-aware title case ("HACI ALİ BEY Mah." -> "Hacı Ali Bey Mah.").
+/// Used for proper nouns like il / ilçe / mahalle so dropdowns don't SHOUT.
+String titleCaseTr(String s) {
+  if (s.isEmpty) return s;
+  final lower = s.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
+  return lower.split(RegExp(r'(\s+)')).map((w) {
+    if (w.isEmpty || w.trim().isEmpty) return w;
+    final first = w[0] == 'i' ? 'İ' : w[0].toUpperCase();
+    return first + w.substring(1);
+  }).join();
+}

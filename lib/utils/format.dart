@@ -62,6 +62,24 @@ String _two(int n) => n.toString().padLeft(2, '0');
 String formatDate(DateTime d) =>
     '${_two(d.day)}.${_two(d.month)}.${d.year} ${_two(d.hour)}:${_two(d.minute)}';
 
+/// Turkish-aware sort key: lowercases and folds diacritics so Dart's default
+/// UTF-16 comparison still produces an alphabetical list for TR characters.
+String _foldTr(String s) => s
+    .replaceAll('İ', 'i')
+    .replaceAll('I', 'ı')
+    .toLowerCase()
+    .replaceAll('ı', 'i')
+    .replaceAll('ğ', 'g')
+    .replaceAll('ş', 's')
+    .replaceAll('ü', 'u')
+    .replaceAll('ö', 'o')
+    .replaceAll('ç', 'c');
+
+int trCompare(String a, String b) => _foldTr(a).compareTo(_foldTr(b));
+
+List<String> sortedTr(Iterable<String> items) =>
+    items.toList()..sort(trCompare);
+
 /// "`user` tarafından 05.12.2026 19:22 tarihinde eklendi"
 String addedStamp(dynamic by, dynamic insertedAt) {
   final d = parseTimestamp(insertedAt);

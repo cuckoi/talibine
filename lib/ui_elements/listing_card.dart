@@ -23,6 +23,15 @@ class ListingCard extends StatefulWidget {
   State<ListingCard> createState() => _ListingCardState();
 }
 
+String _price(String kind, Map<String, dynamic> l) {
+  if (kind != 'alici') return formatMoney(l['fiyat']);
+  final min = l['fiyat_min'], max = l['fiyat_max'];
+  if (min == null && max == null) return '-';
+  if (min == null) return '${formatMoney(max)}\'ye kadar';
+  if (max == null) return '${formatMoney(min)} ve üzeri';
+  return '${formatMoney(min)} – ${formatMoney(max)}';
+}
+
 class _ListingCardState extends State<ListingCard> {
   int _selected = 0;
   Future<void> _confirm(String title, String body, String action, Future<void> Function() run) async {
@@ -97,7 +106,7 @@ class _ListingCardState extends State<ListingCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(formatMoney(l['fiyat']), style: text.titleLarge),
+                  Text(_price(widget.kind, l), style: text.titleLarge),
                   if (location.isNotEmpty) Text(location),
                   if (kind.isNotEmpty) Text(kind, style: muted),
                   const SizedBox(height: 6),
@@ -106,13 +115,12 @@ class _ListingCardState extends State<ListingCard> {
                   if (widget.onEdit != null || widget.onSold != null)
                     if (widget.onEdit != null)
                       Align(
-                        alignment: Alignment.centerRight,
+                        alignment: Alignment.bottomRight,
                         child: Wrap(
                           alignment: WrapAlignment.end,
                           children: [
                             TextButton.icon(
                               onPressed: widget.onEdit,
-                              icon: const Icon(Icons.edit_outlined),
                               label: const Text('Düzenle'),
                             ),
                             if (widget.onSold != null)
@@ -123,7 +131,6 @@ class _ListingCardState extends State<ListingCard> {
                                   widget.kind == 'alici' ? 'Kapat' : 'Satıldı',
                                   widget.onSold!,
                                 ),
-                                icon: const Icon(Icons.sell_outlined),
                                 label: Text(widget.kind == 'alici' ? 'Kapat' : 'Satıldı'),
                               ),
                             if (widget.onArchive != null)
@@ -134,7 +141,6 @@ class _ListingCardState extends State<ListingCard> {
                                   'Arşivle',
                                   widget.onArchive!,
                                 ),
-                                icon: const Icon(Icons.archive_outlined),
                                 label: const Text('Arşivle'),
                               ),
                             if (widget.onDelete != null)
@@ -145,7 +151,6 @@ class _ListingCardState extends State<ListingCard> {
                                   'Sil',
                                   widget.onDelete!,
                                 ),
-                                icon: const Icon(Icons.delete_outline),
                                 label: const Text('Sil'),
                               ),
                           ],
